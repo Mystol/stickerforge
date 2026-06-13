@@ -1,0 +1,22 @@
+services:
+  stickerforge:
+    build: .
+    container_name: stickerforge
+    ports:
+      - "8000:8000"
+    environment:
+      - GIPHY_API_KEY=${GIPHY_API_KEY:-}
+      - TENOR_API_KEY=${TENOR_API_KEY:-}
+    restart: unless-stopped
+
+  # Optional Telegram bot. Enable by setting TELEGRAM_BOT_TOKEN, then:
+  #   docker compose --profile bot up -d
+  bot:
+    build: .
+    container_name: stickerforge-bot
+    command: ["python", "-m", "app.bot.telegram_bot"]
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - BOT_TARGET=${BOT_TARGET:-whatsapp}
+    restart: unless-stopped
+    profiles: ["bot"]
